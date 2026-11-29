@@ -30,7 +30,7 @@ A warm, responsive invitation with the essentials up front: when to arrive, wher
 | **Two languages** | Switch between Spanish and German without losing form progress. |
 | **RSVP** | Confirm attendance, add a companion, and receive a calendar link. |
 | **Wishlist** | Browse available gifts and see current reservation status. |
-| **Gift reservations** | Confirm by email, open the reserved gift, or cancel to release it. |
+| **Gift reservations** | Reserve immediately, get an email with details, and cancel to release it if plans change. |
 | **Group gifts** | Reserve a place, coordinate when the group fills, and manage cancellations. |
 
 ## Built with
