@@ -154,7 +154,7 @@ setLanguage(currentLanguage);
 
 
 // Configure this once with the deployed Apps Script Web App URL ending in /exec.
-const WISHLIST_API_URL = 'https://script.google.com/macros/s/AKfycby_jVAk8CFPaHnrLSjy-ByQEx0GU5y3_oOl_x85UkjSWzszn4j3G231bfh4b7-mb80Rcw/exec';
+const WISHLIST_API_URL = 'https://script.google.com/macros/s/AKfycby8FklqzIVyiyfwK802i2yRuqIv3U3hGjnpC5rVo054y1EcCMjDPsqajcRllVncH9Y8/exec';
 const wishlistSection = document.getElementById('wishlist');
 const heroSection = document.getElementById('inicio');
 const giftGrid = document.getElementById('gift-grid');
