@@ -267,7 +267,7 @@ window.addEventListener('hashchange', () => showView(location.hash === '#wishlis
 function apiConfigured() {
   return WISHLIST_API_URL.startsWith('https://script.google.com/macros/s/') && WISHLIST_API_URL.endsWith('/exec');
 }
-function loadWishlist() {
+function loadWishlist(successMessage = '') {
   if (!apiConfigured()) {
     wishlistStatus.textContent = currentLanguage === 'es'
       ? 'Falta configurar la URL de Google Apps Script en js/script.js.'
@@ -283,6 +283,10 @@ function loadWishlist() {
     cleanup(); wishlistLoaded = true;
     if (!Array.isArray(gifts)) { wishlistStatus.textContent = getText(gifts && gifts.error === 'backend' ? 'wishlistDataError' : 'wishlistError'); return; }
     renderGifts(gifts);
+    if (successMessage) {
+      delete wishlistStatus.dataset.i18n;
+      wishlistStatus.textContent = successMessage;
+    }
   };
   script.onerror = () => { cleanup(); wishlistStatus.textContent = getText('wishlistConnectionError'); };
   script.src = WISHLIST_API_URL + '?action=wishlist&callback=' + callback + '&_=' + Date.now();
@@ -316,8 +320,9 @@ function renderGifts(gifts) {
     card.appendChild(avail);
     const actions = document.createElement('div'); actions.className = 'gift-actions';
     if (gift.link) { const details = document.createElement('a'); details.className = 'button'; details.href = gift.link; details.target = '_blank'; details.rel = 'noopener noreferrer'; const label = document.createElement('span'); label.dataset.i18n = 'giftDetails'; label.textContent = getText('giftDetails'); details.append(label, document.createTextNode(' ↗')); actions.appendChild(details); }
-    const canReserve = gift.available && !(giftType === 'grupal' && gift.soloReserved);
-    const soloAvailable = giftType === 'grupal' && !gift.soloReserved && (gift.soloAvailable === undefined ? Number(gift.reserved) === 0 : gift.soloAvailable);
+    const alreadyReserved = confirmedGiftIds.has(String(gift.id));
+    const canReserve = gift.available && !(giftType === 'grupal' && gift.soloReserved) && !alreadyReserved;
+    const soloAvailable = giftType === 'grupal' && !gift.soloReserved && !alreadyReserved && (gift.soloAvailable === undefined ? Number(gift.reserved) === 0 : gift.soloAvailable);
     const showReservationForm = mode => {
       const isSameForm = openGiftFormId === String(gift.id) && openGiftFormMode === mode;
       openGiftFormId = isSameForm ? null : String(gift.id);
@@ -480,7 +485,15 @@ window.addEventListener('message', event => {
   if (data.success) pending.message.dataset.i18n = successKey;
   else delete pending.message.dataset.i18n;
   pending.message.textContent=data.success ? getText(successKey) : (data.message || getText('wishlistError')); pending.message.classList.toggle('error',!data.success);
-  if(data.success){ confirmedGiftIds.add(String(pending.form.id.replace(/^gift-form-/,''))); pending.submit.disabled=true; pending.form.querySelectorAll('input').forEach(input=>input.disabled=true); }
+  if (data.success) {
+    confirmedGiftIds.add(String(pending.form.id.replace(/^gift-form-/,'')));
+    openGiftFormId = null;
+    openGiftFormMode = null;
+    reservationFormSnapshot = null;
+    renderGifts(lastLoadedGifts);
+    loadWishlist(data.message || getText(successKey));
+    return;
+  }
   reservationFormSnapshot = null;
 });
 
